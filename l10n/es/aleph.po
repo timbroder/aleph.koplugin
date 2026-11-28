@@ -6972,3 +6972,84 @@ msgstr "600 páginas o más"
 #: aleph_migrate.lua
 msgid "Aleph is now in aleph.koplugin. Please delete the old readingboard.koplugin folder from koreader/plugins and restart KOReader: with both installed, screens are hooked twice."
 msgstr "Aleph ahora está en aleph.koplugin. Borra la carpeta antigua readingboard.koplugin de koreader/plugins y reinicia KOReader: con las dos instaladas, las pantallas se modifican dos veces."
+
+# Aleph modification, 2026-11-28: Settings > Profile > Audiobookshelf listening.
+#: aleph_settings_page.lua
+msgid "Audiobookshelf listening"
+msgstr "Escucha en Audiobookshelf"
+
+#: aleph_settings_page.lua
+msgid "Off: only reading on this device counts"
+msgstr "Desactivado: solo cuenta la lectura en este dispositivo"
+
+#: aleph_settings_page.lua
+msgid "Needs your server's address and an API key"
+msgstr "Necesita la dirección de tu servidor y una clave de API"
+
+#: aleph_settings_page.lua
+msgid "Listening time counts in your stats"
+msgstr "El tiempo de escucha cuenta en tus estadísticas"
+
+#: aleph_settings_page.lua
+msgid "The key was not accepted: check it in Audiobookshelf, Settings > API Keys"
+msgstr "La clave no fue aceptada: compruébala en Audiobookshelf, Settings > API Keys"
+
+#: aleph_settings_page.lua
+msgid "The server answered %1: check the address"
+msgstr "El servidor respondió %1: comprueba la dirección"
+
+#: aleph_settings_page.lua
+msgid "That address did not answer as Audiobookshelf does"
+msgstr "Esa dirección no respondió como Audiobookshelf"
+
+#: aleph_settings_page.lua
+msgid "The server could not be reached: check the address and Wi-Fi"
+msgstr "No se pudo contactar con el servidor: comprueba la dirección y el Wi-Fi"
+
+#: aleph_settings_page.lua
+msgid "%1 h listened"
+msgstr "%1 h escuchadas"
+
+#: aleph_settings_page.lua
+msgid "%1 min listened"
+msgstr "%1 min escuchados"
+
+#: aleph_settings_page.lua
+msgid "Count listening time"
+msgstr "Contar el tiempo de escucha"
+
+#: aleph_settings_page.lua
+msgid "Time listened in Audiobookshelf counts in Today, This week, the streak, the calendar, Hours read and Time read. Pages stay the pages read here"
+msgstr "El tiempo escuchado en Audiobookshelf cuenta en Hoy, Esta semana, la racha, el calendario, Horas leídas y Tiempo de lectura. Las páginas siguen siendo las leídas aquí"
+
+#: aleph_settings_page.lua
+msgid "Audiobookshelf"
+msgstr "Audiobookshelf"
+
+#: aleph_settings_page.lua
+msgid "Your server's address, as in the Audiobookshelf app"
+msgstr "La dirección de tu servidor, como en la app de Audiobookshelf"
+
+#: aleph_settings_page.lua
+msgid "API key"
+msgstr "Clave de API"
+
+#: aleph_settings_page.lua
+msgid "Make a key in Audiobookshelf: Settings > API Keys, for your own user. Asked only when Wi-Fi is already on, at most every half hour; the key is kept in KOReader's settings on this device. A day with less than a minute of listening is not counted."
+msgstr "Crea una clave en Audiobookshelf: Settings > API Keys, para tu propio usuario. Solo se consulta con el Wi-Fi ya activado, como mucho cada media hora; la clave se guarda en los ajustes de KOReader de este dispositivo. Un día con menos de un minuto de escucha no cuenta."
+
+#: aleph_settings_page.lua
+msgid "Audiobookshelf address"
+msgstr "Dirección de Audiobookshelf"
+
+#: aleph_settings_page.lua
+msgid "From Audiobookshelf: Settings > API Keys"
+msgstr "De Audiobookshelf: Settings > API Keys"
+
+#: aleph_settings_page.lua
+msgid "Set the address and the API key first."
+msgstr "Primero indica la dirección y la clave de API."
+
+#: aleph_settings_page.lua
+msgid "Connect to Wi-Fi to update."
+msgstr "Conéctate al Wi-Fi para actualizar."

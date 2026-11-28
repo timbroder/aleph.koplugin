@@ -1,5 +1,13 @@
 # Aleph (formerly Reading Board) — modifications, 2026-11-07 to 2026-11-15
 
+## 2026-11-28 — Audiobookshelf listening time in the stats
+
+- **Settings → Profile → Audiobookshelf listening** (new aleph_listening.lua; aleph_settings_page.lua listeningBody, listeningSummary, listening-set, listening-input, listening-update). Off by default. On, with the server's address and an Audiobookshelf API key (Settings → API Keys, for the reader's own user), the time listened to audiobooks counts as reading time: Today, This week, Streak, Reading calendar, Daily and Weekly goal, Reading rhythm, Year projection, Hours read and Time read. Pages, pace and the finish forecast stay this device's.
+- **Asked as the weather is**: one GET of `/api/me/listening-stats` with the key (Bearer), in a background process (aleph_job.lua), only when Home is drawn with Wi-Fi already on, at most every 30 minutes (15 after a failure), or on Update now. Only the answer's `days` (seconds listened each day, by the server's calendar) is kept, in `settings/aleph_listening.lua`. Home is drawn again when the listening changed. Update now shows when it last updated and the hours counted, or why it failed (key refused, another status, not Audiobookshelf's answer, server not reached).
+- **Days under a minute are left out**: BookBridge's opt-in reading checkpoints log one second of listening for each reading sync, which would make a day read on another device a listening day.
+- **Where it is added** (aleph_stats_reader.lua withListening): getDailySeconds, getTotalTime and getMonthStats add the listening after their memo, so the memo keeps this device's numbers and turning listening off takes it out at once. Hours read's "since" is the first day listened when that is earlier. Home's layout fingerprint includes the listening (aleph_board_data.lua listeningStamp), and BoardData.build asks again when the answer is old. Nothing is written to KOReader's statistics.
+- Translated into Spanish, French, Italian and Portuguese (20 new texts). README: the widget paragraph, the settings table and the network section.
+
 ## 2026-11-20 — 1.3.0 (release)
 
 Everything from 1.2.8 to 1.2.59 (see below), released as 1.3.0:

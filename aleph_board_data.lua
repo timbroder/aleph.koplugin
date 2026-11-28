@@ -815,6 +815,14 @@ function BoardData.goals(d, body, now, today_index)
     }
 end
 
+-- Aleph modification, 2026-11-28: the Audiobookshelf listening last fetched
+-- ("-" when it is off), so layouts are chosen again when it changes.
+local function listeningStamp()
+    if not require("aleph_prefs").is("abs_listening") then return "-" end
+    local ok, stamp = pcall(function() return require("aleph_listening").stamp() end)
+    return ok and stamp or "-"
+end
+
 local function setFingerprint(d, body, now)
     -- Everything a widget's layout choice can depend on. Widgets remember
     -- their choice per fingerprint (see BoardUI.pick).
@@ -829,6 +837,7 @@ local function setFingerprint(d, body, now)
         d.word and d.word.word or "-", d.forecast and math.floor(d.forecast.minutes_left) or "-",
         table.concat(covers, ","), tostring(G_reader_settings:isTrue("night_mode")),
         table.concat(d.recent_searches or {}, ","), d.loading and "l" or "",
+        listeningStamp(),
     }, "|")
 end
 
@@ -979,6 +988,11 @@ function BoardData.build(host, context, now)
     d.unavailable = context.unavailable == true
     d.online = NetworkMgr:isConnected()
     d.stale = context.stale == true
+    -- Aleph modification, 2026-11-28: Audiobookshelf listening time asked
+    -- for again when it is old (aleph_listening.lua; after this draw).
+    if require("aleph_prefs").is("abs_listening") then
+        try(function() require("aleph_listening").maybeFetch(host) end)
+    end
     d.display_name = body.displayName or body.username or (host.settings and host.settings.username)
     d.greeting = BoardData.greeting(d.display_name, now)
     d.date_long = BoardData.longDate(now)

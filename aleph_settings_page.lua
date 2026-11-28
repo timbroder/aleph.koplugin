@@ -103,6 +103,13 @@ local function profileSummary(settings)
     return goal_text
 end
 
+-- Aleph modification, 2026-11-28: Settings > Profile > Audiobookshelf listening.
+local function listeningSummary(settings)
+    if settings.abs_listening ~= true then return _("Off: only reading on this device counts") end
+    if not settings.abs_url or not settings.abs_key then return _("Needs your server's address and an API key") end
+    return _("Listening time counts in your stats")
+end
+
 local function libraryRoots(settings)
     return settings.library_roots or {}
 end
@@ -171,6 +178,7 @@ local function titleOf(view)
     if view == "font-home" or view == "font-menu" then return _("Font") end
     if view == "night" then return _("Night profile") end
     if view == "shortcut" then return _("Shortcut") end
+    if view == "listening" then return _("Audiobookshelf listening") end
     return _("Settings")
 end
 
@@ -239,9 +247,62 @@ local function profileBody(page, w)
             Settings.goalRow(iw, settings, "week_goal", _("Weekly goal"), _("days")),
             Settings.goalRow(iw, settings, "month_goal", _("Monthly goal"), _("books")),
         })),
+        -- Aleph modification, 2026-11-28: Audiobookshelf listening time in
+        -- the stats (aleph_listening.lua).
+        space(nil, px(12)),
+        MenuUI.group(w, {
+            MenuUI.row(iw, { icon = "headphones", label = _("Audiobookshelf listening"), sub = listeningSummary(settings), sub_data = true,
+                h = 64, chevron = true, action = { kind = "view", view = "listening" } }),
+        }),
         space(nil, px(12)),
         MenuUI.card(w, { space(nil, px(12)), text(_("Your name is shown in the greeting on Home."), { s = 13, col = INK.g4, w = iw, lines = 2 }), space(nil, px(12)) }, { fill = true }),
     }
+end
+
+-- Aleph modification, 2026-11-28: Settings > Profile > Audiobookshelf
+-- listening: the time listened in Audiobookshelf counted in the stats.
+local function listeningStatus()
+    local st = require("aleph_listening").status()
+    if st.busy then return _("Updating…") end
+    if st.error == "auth" then return _("The key was not accepted: check it in Audiobookshelf, Settings > API Keys") end
+    if st.error == "http" then return T(_("The server answered %1: check the address"), tostring(st.code)) end
+    if st.error == "answer" then return _("That address did not answer as Audiobookshelf does") end
+    if st.error == "network" then return _("The server could not be reached: check the address and Wi-Fi") end
+    if not st.at then return _("Not updated yet") end
+    local when = os.date("%Y-%m-%d", st.at) == os.date("%Y-%m-%d") and os.date("%H:%M", st.at) or require("aleph_dates").dayMonth(st.at)
+    local amount = st.seconds >= 3600 and T(_("%1 h listened"), math.floor(st.seconds / 3600 + 0.5))
+        or T(_("%1 min listened"), math.floor(st.seconds / 60 + 0.5))
+    return T(_("Updated %1"), when) .. " · " .. amount
+end
+
+local function listeningBody(page, w)
+    local settings = page.browser.settings
+    local iw = MenuUI.rowsIn(w)
+    local on = settings.abs_listening == true
+    local items = {
+        MenuUI.group(w, {
+            MenuUI.row(iw, { icon = "headphones", label = _("Count listening time"),
+                sub = _("Time listened in Audiobookshelf counts in Today, This week, the streak, the calendar, Hours read and Time read. Pages stay the pages read here"), h = 64,
+                toggle = on, action = { kind = "listening-set", value = not on } }),
+        }, { inset = 0 }),
+    }
+    if not on then return items end
+    local c = require("aleph_listening").config()
+    table.insert(items, space(nil, px(16)))
+    table.insert(items, MenuUI.section(w, _("Audiobookshelf"), MenuUI.group(w, {
+        MenuUI.row(iw, { icon = "globe", label = _("Address"), sub = c.url ~= "" and c.url or _("Your server's address, as in the Audiobookshelf app"),
+            sub_data = c.url ~= "", chevron = true, action = { kind = "listening-input", key = "abs_url" } }),
+        MenuUI.row(iw, { icon = "key-round", label = _("API key"), sub = c.key ~= "" and T(_("Saved · ends in %1"), c.key:sub(-4)) or _("Not set"),
+            sub_data = true, chevron = true, action = { kind = "listening-input", key = "abs_key" } }),
+        MenuUI.row(iw, { icon = "refresh-cw", label = _("Update now"), sub = listeningStatus(), sub_data = true, h = 64,
+            chevron = true, action = { kind = "listening-update" } }),
+    })))
+    table.insert(items, space(nil, px(12)))
+    table.insert(items, MenuUI.card(w, { space(nil, px(12)),
+        text(_("Make a key in Audiobookshelf: Settings > API Keys, for your own user. Asked only when Wi-Fi is already on, at most every half hour; the key is kept in KOReader's settings on this device. A day with less than a minute of listening is not counted."),
+            { s = 13, col = INK.g4, w = iw, lines = 6 }),
+        space(nil, px(12)) }, { fill = true }))
+    return items
 end
 
 -- --------------------------------------------------------------- shortcut
@@ -890,6 +951,7 @@ local function bodyFor(page, view, w, compact)
     if view == "portraits" then return portraitsBody(page, w) end
     if view == "xray" then return xrayBody(page, w) end
     if view == "night" then return nightBody(page, w, compact) end
+    if view == "listening" then return listeningBody(page, w) end
     return aboutBody(page, w)
 end
 
@@ -1199,6 +1261,47 @@ ACTIONS["xray-input"] = function(page, action, browser, settings)
         browser:persistSetting(action.key, v ~= "" and v or nil)
         page:refresh()
     end)
+end
+
+-- Aleph modification, 2026-11-28: Settings > Profile > Audiobookshelf listening.
+local function listeningFetch(page, browser)
+    return require("aleph_listening").fetch(browser, true, function()
+        if not page.closed then page:refresh() end
+    end)
+end
+
+ACTIONS["listening-set"] = function(page, action, browser, settings)
+    browser:persistSetting("abs_listening", action.value and true or nil)
+    require("aleph_listening").changed()
+    page:refresh()
+    refreshHomeSoon(browser)
+    if action.value and listeningFetch(page, browser) then page:refresh() end
+end
+
+ACTIONS["listening-input"] = function(page, action, browser, settings)
+    local Listening = require("aleph_listening")
+    local titles = { abs_url = _("Audiobookshelf address"), abs_key = _("API key") }
+    local hints = { abs_url = "https://audiobookshelf.example.com", abs_key = _("From Audiobookshelf: Settings > API Keys") }
+    browser:input(titles[action.key], settings[action.key] or "", function(v)
+        v = tostring(v or ""):gsub("^%s+", ""):gsub("%s+$", "")
+        if action.key == "abs_url" then v = Listening.normalizeURL(v) end
+        browser:persistSetting(action.key, v ~= "" and v or nil)
+        Listening.changed()
+        page:refresh()
+        refreshHomeSoon(browser)
+        if listeningFetch(page, browser) then page:refresh() end
+    end, nil, hints[action.key])
+end
+
+ACTIONS["listening-update"] = function(page, action, browser, settings)
+    local Listening = require("aleph_listening")
+    local c = Listening.config()
+    local function toast(str, glyph)
+        try(function() require("aleph_toast").show(str, { icon = glyph }) end)
+    end
+    if c.url == "" or c.key == "" then return toast(_("Set the address and the API key first."), "info") end
+    if not Listening.online() then return toast(_("Connect to Wi-Fi to update."), "wifi") end
+    if listeningFetch(page, browser) then page:refresh() end
 end
 
 ACTIONS["portraits-toggle"] = function(page, action, browser, settings)

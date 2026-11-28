@@ -6923,3 +6923,84 @@ msgstr ""
 #: aleph_migrate.lua
 msgid "Aleph is now in aleph.koplugin. Please delete the old readingboard.koplugin folder from koreader/plugins and restart KOReader: with both installed, screens are hooked twice."
 msgstr ""
+
+# Aleph modification, 2026-11-28: Settings > Profile > Audiobookshelf listening.
+#: aleph_settings_page.lua
+msgid "Audiobookshelf listening"
+msgstr ""
+
+#: aleph_settings_page.lua
+msgid "Off: only reading on this device counts"
+msgstr ""
+
+#: aleph_settings_page.lua
+msgid "Needs your server's address and an API key"
+msgstr ""
+
+#: aleph_settings_page.lua
+msgid "Listening time counts in your stats"
+msgstr ""
+
+#: aleph_settings_page.lua
+msgid "The key was not accepted: check it in Audiobookshelf, Settings > API Keys"
+msgstr ""
+
+#: aleph_settings_page.lua
+msgid "The server answered %1: check the address"
+msgstr ""
+
+#: aleph_settings_page.lua
+msgid "That address did not answer as Audiobookshelf does"
+msgstr ""
+
+#: aleph_settings_page.lua
+msgid "The server could not be reached: check the address and Wi-Fi"
+msgstr ""
+
+#: aleph_settings_page.lua
+msgid "%1 h listened"
+msgstr ""
+
+#: aleph_settings_page.lua
+msgid "%1 min listened"
+msgstr ""
+
+#: aleph_settings_page.lua
+msgid "Count listening time"
+msgstr ""
+
+#: aleph_settings_page.lua
+msgid "Time listened in Audiobookshelf counts in Today, This week, the streak, the calendar, Hours read and Time read. Pages stay the pages read here"
+msgstr ""
+
+#: aleph_settings_page.lua
+msgid "Audiobookshelf"
+msgstr ""
+
+#: aleph_settings_page.lua
+msgid "Your server's address, as in the Audiobookshelf app"
+msgstr ""
+
+#: aleph_settings_page.lua
+msgid "API key"
+msgstr ""
+
+#: aleph_settings_page.lua
+msgid "Make a key in Audiobookshelf: Settings > API Keys, for your own user. Asked only when Wi-Fi is already on, at most every half hour; the key is kept in KOReader's settings on this device. A day with less than a minute of listening is not counted."
+msgstr ""
+
+#: aleph_settings_page.lua
+msgid "Audiobookshelf address"
+msgstr ""
+
+#: aleph_settings_page.lua
+msgid "From Audiobookshelf: Settings > API Keys"
+msgstr ""
+
+#: aleph_settings_page.lua
+msgid "Set the address and the API key first."
+msgstr ""
+
+#: aleph_settings_page.lua
+msgid "Connect to Wi-Fi to update."
+msgstr ""
