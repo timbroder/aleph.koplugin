@@ -56,4 +56,17 @@ function Prefs.styleDialogs()
     return Prefs.on("style_dialogs")
 end
 
+-- Aleph modification, 2026-11-28: Settings > Reader > Aleph in books. Off,
+-- a book opens as in KOReader: none of Aleph's reader menu, page browser,
+-- margins, pins, ribbon, search or restyled windows are put in. Home and its
+-- statistics are unchanged.
+function Prefs.inBooks()
+    return Prefs.on("in_books")
+end
+
+-- Set once a book has been opened with Aleph in it this session (main.lua).
+-- Those changes stay in KOReader until it restarts, so turning Aleph out of
+-- books after that asks for a restart.
+Prefs.in_books_loaded = false
+
 return Prefs

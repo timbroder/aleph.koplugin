@@ -142,6 +142,17 @@ function Config.installOptions()
     })
 end
 
+-- Aleph modification, 2026-11-28: the tab taken out again, for Settings >
+-- Reader > Aleph in books turned off (books opened after it are KOReader's).
+function Config.removeOptions()
+    local ok, CreOptions = pcall(require, "ui/data/creoptions")
+    if not ok or type(CreOptions) ~= "table" or not CreOptions._aleph_tab then return end
+    for i = #CreOptions, 1, -1 do
+        if type(CreOptions[i]) == "table" and CreOptions[i].aleph_tab then table.remove(CreOptions, i) end
+    end
+    CreOptions._aleph_tab = nil
+end
+
 -- ------------------------------------------------------------- restyle
 local TAB_ICONS = {
     ["appbar.rotation"] = "rotate-cw-square", ["appbar.crop"] = "crop", ["appbar.pageview"] = "file-text",

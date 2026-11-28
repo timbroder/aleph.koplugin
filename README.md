@@ -122,6 +122,7 @@ Open **Aleph → Menu → Settings**.
 | Opening Aleph → When KOReader starts | Show file browser, or open Aleph when the file browser starts, including after closing a book | File browser |
 | Opening Aleph → Shortcut | Pick an opening gesture; shows and confirms an existing binding before replacement | No Aleph shortcut assigned automatically |
 | Home → Aleph dialogs | Restyle opening cards, prompts, dictionary, highlights and many KOReader windows | On |
+| Reader → Aleph in books | All of Aleph inside books, at once. Off: books open as in KOReader, with none of Aleph's reader menu, page browser, search, way back, pins, bookmark ribbon, Background tab, book margins or restyled reading windows, and the other Reader switches are hidden. Home, its widgets and statistics, Goodreads and the Aleph: open gesture keep working. Turned off after a book was opened with Aleph, it asks for a restart | On |
 | Reader → Reader menu at the bottom | Aleph's reader menu instead of the stock bottom menu | On |
 | Reader → Page browser on swipe up | Open Aleph's page browser from a bottom-edge swipe | On |
 | Reader → Pinned pages | Position the badge and choose the drawer side | Bottom-right badge; right drawer |
@@ -149,7 +150,7 @@ Open **Aleph → Menu → Settings**.
 | Menu → Owner information | Your name, email and phone, shown to whoever finds a lost device | Not set |
 | Help → About → Legal notices | Version, attribution and licensing information | Always available |
 
-Turning **Aleph dialogs** off does not turn off the separate reader-menu, swipe-browser, top-menu or book-margin features. Change their own switches to restore those parts of KOReader. To disable all Aleph hooks, disable the plugin and restart KOReader.
+Turning **Aleph dialogs** off does not turn off the separate reader-menu, swipe-browser, top-menu or book-margin features. Change their own switches to restore those parts of KOReader. To keep Home and take Aleph out of books altogether, turn off **Settings → Reader → Aleph in books**: books then open as in KOReader, without any of the reader tools below. To disable all Aleph hooks, disable the plugin and restart KOReader.
 
 ## Library, authors and series
 
@@ -177,6 +178,8 @@ Book details show the cover, title, author, series, rating, status, progress, de
 Aleph restyles highlight actions, selected-text actions, notes/details and the style/color picker. Hold a color name to rename it; hold a swatch to choose a replacement color. These names and colors affect KOReader globally. Drag the selection handles to adjust highlights in reflowable books; use the step arrows for PDFs. Holding an adjustment arrow switches between word and letter steps. Tap a highlight for Delete, Style, Note, Pin, Details and More; More has a Back button to return. In the dictionary pop-up, Highlight highlights the word and closes the pop-up.
 
 ## Reader tools
+
+Everything in this section, and the book margins below, can be turned off at once with **Settings → Reader → Aleph in books**; Home is unchanged.
 
 Tap the bottom menu region for **This book** and **Also reading**. This book links to Style, Search, Bookmarks, Pages (tap the Chapter line for the table of contents), the current-page bookmark switch, Book details and Aleph Home. With **BT Manager - HID Passthrough** installed, a small Bluetooth switch starts or stops its daemon; on a Kobo with the **Kobo plugin** (kobo.koplugin) and a model it supports Bluetooth on (Libra 2, MTK models), the switch turns the Kobo's Bluetooth on and off through that plugin instead; with **Syncery** installed, **Sync now** and **Progress** (its progress browser) sit beside it. Tap the Silverfish widget when its speech is cut short to read all of it. Also reading switches to another book in progress. X-Ray options appear when the optional X-Ray plugin is available.
 

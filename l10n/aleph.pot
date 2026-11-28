@@ -5246,6 +5246,34 @@ msgstr ""
 msgid "Way back after a jump"
 msgstr ""
 
+#: main.lua
+msgid "Aleph is off in books. Turn it on in Aleph's Settings > Reader."
+msgstr ""
+
+#: aleph_settings_page.lua
+msgid "Aleph off in books · books as in KOReader"
+msgstr ""
+
+#: aleph_settings_page.lua
+msgid "Aleph in books"
+msgstr ""
+
+#: aleph_settings_page.lua
+msgid "Aleph's menus, margins, pins and windows in books; off: books as in KOReader, Home unchanged"
+msgstr ""
+
+#: aleph_settings_page.lua
+msgid "Off: books open as in KOReader. Home and its statistics are unchanged"
+msgstr ""
+
+#: aleph_settings_page.lua
+msgid "KOReader needs to restart to take Aleph out of books."
+msgstr ""
+
+#: aleph_settings_page.lua
+msgid "Restart KOReader to take Aleph out of books."
+msgstr ""
+
 #: aleph_settings_page.lua
 msgid "After the contents, Go to page, a link or a bookmark: Go to most recent page at the foot"
 msgstr ""

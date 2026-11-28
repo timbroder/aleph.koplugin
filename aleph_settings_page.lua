@@ -30,7 +30,8 @@ local text, vstack, hstack, flex, space, icon = BoardUI.text, BoardUI.vstack, Bo
 
 local Settings = {}
 
-local VERSION = require("aleph_prefs").VERSION
+local Prefs = require("aleph_prefs")
+local VERSION = Prefs.VERSION
 local PRESETS = { "reader", "stats", "library" }
 local TILES = { "outline", "soft", "ink" }
 local COLOURS = BoardStore.COLOURS
@@ -73,6 +74,7 @@ local function openingSummary(settings, page)
 end
 
 local function readerSummary(settings)
+    if settings.in_books == false then return _("Aleph off in books · books as in KOReader") end
     local parts = {}
     parts[#parts + 1] = settings.reader_sheet ~= false and _("Aleph's reader menu") or _("KOReader's reader menu")
     if settings.page_browser_swipe ~= false then parts[#parts + 1] = _("page browser on swipe up") end
@@ -404,7 +406,19 @@ local function readerBody(page, w, compact)
     local settings = page.browser.settings
     local iw = MenuUI.rowsIn(w)
     local pins_left = settings.pins_left == true
+    -- Aleph modification, 2026-11-28: one switch for all of Aleph in books.
+    -- Off, the rest of this page does nothing, so it is not shown.
+    local in_books = settings.in_books ~= false
+    local master = MenuUI.group(w, {
+        MenuUI.row(iw, { icon = "book-check", label = _("Aleph in books"),
+            sub = in_books and _("Aleph's menus, margins, pins and windows in books; off: books as in KOReader, Home unchanged")
+                or _("Off: books open as in KOReader. Home and its statistics are unchanged"), h = 64,
+            toggle = in_books, action = { kind = "in-books", value = not in_books } }),
+    }, { inset = 0 })
+    if not in_books then return { master } end
     return {
+        master,
+        space(nil, px(12)),
         MenuUI.group(w, {
             MenuUI.row(iw, { icon = "sliders-horizontal", label = _("Reader menu at the bottom"),
                 sub = _("This book, style, contents, bookmarks and your other books; off for KOReader's own"), h = 64,
@@ -1281,6 +1295,31 @@ end
 ACTIONS["topmenu-slider"] = function(page, action, browser, settings)
     require("aleph_topmenu_page").save(action.key, action.value)
     page:refresh()
+end
+
+-- Aleph modification, 2026-11-28: Settings > Reader > Aleph in books. On,
+-- the next book opened has Aleph in it. Off, the next one is KOReader's; when
+-- a book was already opened with Aleph this session, what it put into
+-- KOReader stays until a restart, which is offered.
+ACTIONS["in-books"] = function(page, action, browser, settings)
+    local Config = require("aleph_config")
+    if action.value then
+        -- On is the default: the setting is removed rather than saved.
+        browser:persistSetting("in_books", nil)
+        try(Config.installOptions)
+    else
+        browser:persistSetting("in_books", false)
+        try(Config.removeOptions)
+    end
+    try(function() G_reader_settings:flush() end)
+    page:refresh()
+    if not action.value and Prefs.in_books_loaded then
+        if UIManager.askForRestart then
+            UIManager:askForRestart(_("KOReader needs to restart to take Aleph out of books."))
+        else
+            try(function() require("aleph_toast").show(_("Restart KOReader to take Aleph out of books."), { icon = "info", timeout = 4 }) end)
+        end
+    end
 end
 
 ACTIONS["reader-sheet"] = function(page, action, browser, settings)

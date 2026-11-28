@@ -1,5 +1,9 @@
 # Aleph (formerly Reading Board) — modifications, 2026-11-07 to 2026-11-15
 
+## 2026-11-28 — Aleph in books: one switch for all of Aleph's reader changes
+
+- **Settings → Reader → Aleph in books** (aleph_prefs.lua `Prefs.inBooks`, setting `in_books`, on unless turned off; main.lua; aleph_settings_page.lua `in-books`; aleph_config.lua `Config.removeOptions`; aleph_theme.lua). Off, a book opens as in KOReader: Board:init puts none of the reader steps in (highlight and dictionary windows, bookmark details, page browser, reader menu, search and the way back, bookmark ribbon and colours, book margins and the page turner battery, menu skin, image viewer, reader controls restyle, saved page background, pins, X-Ray); the reader controls' Background tab is not added (and is taken out at once when the switch is turned off); Tools loses Pin badge position and Book margins; the bottom swipe zone, the status bar hiding and the night-mode page colour are left alone; the Aleph: page browser, pinned pages and X-Ray gestures say Aleph is off in books. While such a book is open, KOReader's own windows are left in KOReader's style even with Aleph dialogs on (aleph_theme.lua `Theme.setBookOff`), and are Aleph's again once it closes. Home, its widgets and statistics, chapter maps, the finished log, the library entry made as a book closes, Goodreads and the memory diary keep working. Turned off after a book was opened with Aleph in it, KOReader's restart is offered, since what that book put into KOReader's classes stays until then. While off, the other Reader switches are hidden and the Reader summary says so. Translated into Portuguese, Spanish, French and Italian.
+
 ## 2026-11-20 — 1.3.0 (release)
 
 Everything from 1.2.8 to 1.2.59 (see below), released as 1.3.0:
