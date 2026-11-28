@@ -2,6 +2,10 @@
 --[[--
 Read-only access to KOReader's statistics.sqlite3.
 
+Aleph modification, 2026-11-28: with Settings > Profile > Audiobookshelf
+listening on, the time answers (seconds each day, in all and each month) add
+the time listened (aleph_listening.lua). Pages and pace are this device's.
+
 One-shot helpers open a short-lived connection; the sweep instead holds a
 session for its whole run through openSession(), reusing one connection and its
 prepared statements. Every query runs in autocommit and no transaction is ever
@@ -405,10 +409,24 @@ function StatsReader.forget()
     memo = { stamp = nil, results = {}, count = 0 }
 end
 
+-- Aleph modification, 2026-11-28: Audiobookshelf listening added to a time
+-- answer when it is on (aleph_listening.lua; the answer as it was if that
+-- fails). The memo keeps this device's numbers alone.
+local function withListening(fn_name, value, ...)
+    local ok_on, on = pcall(function() return require("aleph_prefs").is("abs_listening") end)
+    if not (ok_on and on) then return value end
+    local ok, out = pcall(function(...) return require("aleph_listening")[fn_name](value, ...) end, ...)
+    if not ok then
+        logger.dbg("Aleph: listening time not added:", out)
+        return value
+    end
+    return out
+end
+
 function StatsReader.getDailySeconds(since)
-    return remembered("daily:" .. tostring(since), function()
+    return withListening("addDaily", remembered("daily:" .. tostring(since), function()
         return withSession(function(session) return session:dailySeconds(since) end)
-    end)
+    end), since)
 end
 
 function StatsReader.getHourMinutes(since)
@@ -424,15 +442,15 @@ function StatsReader.getPageTurns(today_start)
 end
 
 function StatsReader.getTotalTime(year_start)
-    return remembered("total:" .. tostring(year_start), function()
+    return withListening("addTotal", remembered("total:" .. tostring(year_start), function()
         return withSession(function(session) return session:totalTime(year_start) end)
-    end)
+    end), year_start)
 end
 
 function StatsReader.getMonthStats(year_start, year_end)
-    return remembered("months:" .. tostring(year_start), function()
+    return withListening("addMonths", remembered("months:" .. tostring(year_start), function()
         return withSession(function(session) return session:monthStats(year_start, year_end) end)
-    end)
+    end), year_start, year_end)
 end
 
 function StatsReader.getPagesSince(a, b)
