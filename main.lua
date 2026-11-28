@@ -138,14 +138,25 @@ local ok_opening, opening_err = pcall(function() require("aleph_opening").instal
 if not ok_opening then logger.warn("Aleph: opening card not installed:", opening_err) end
 
 -- The reader controls gain a Background tab; it is added here, at load, because
--- KOReader reads its option list when a book opens.
-local ok_tab, tab_err = pcall(function() require("aleph_config").installOptions() end)
+-- KOReader reads its option list when a book opens. Not with Aleph out of
+-- books (Settings > Reader > Aleph in books).
+local ok_tab, tab_err = true, nil
+if Prefs.inBooks() then
+    ok_tab, tab_err = pcall(function() require("aleph_config").installOptions() end)
+end
 -- The night profile (Settings > Home > Night profile): watches night mode
 -- turning on and off; does nothing while the profile is off.
 try(function() require("aleph_night").install() end)
 if not ok_tab then logger.warn("Aleph: Background tab not added:", tab_err) end
 
 function Board:init()
+    -- Aleph modification, 2026-11-28: a book with Aleph in it, or (with
+    -- Settings > Reader > Aleph in books off) a book as in KOReader.
+    self.in_book = self.ui.document ~= nil and Prefs.inBooks()
+    -- KOReader's own windows in Aleph's style (Aleph dialogs) everywhere but
+    -- in a book Aleph is kept out of.
+    local book_off = self.ui.document ~= nil and not self.in_book
+    try(function() require("aleph_theme").setBookOff(book_off) end)
     self.settings = G_reader_settings:readSetting("aleph", {})
     if not self.settings.library_roots then
         local home = G_reader_settings:readSetting("home_dir")
@@ -176,7 +187,8 @@ function Board:init()
     if not self.ui.document then
         local fm = self.ui
         UIManager:nextTick(function() openOver(fm) end)
-    else
+    elseif self.in_book then
+        Prefs.in_books_loaded = true
         -- In a book. With the troubleshooting log on (Settings > About),
         -- each step is logged before and after it runs: if the reader ever
         -- stops here, the last "Aleph: debug: reader step" line in
@@ -242,7 +254,7 @@ function Board:addToMainMenu(items)
     items.aleph = { text = "Aleph", callback = function() self:onShowAleph() end }
     -- In a book, where the pin badge sits (and the side its drawer opens on),
     -- right under Aleph in Tools.
-    if self.ui.document then
+    if self.in_book then
         items.aleph_pin_badge = { text = _("Pin badge position"), callback = function()
             require("aleph_pins").openPlacer(self.ui)
         end }
@@ -279,7 +291,7 @@ end
 -- KOReader's night mode on or off: the page colour follows (white at night).
 -- Not consumed, so KOReader still switches night mode itself.
 function Board:onToggleNightMode()
-    if not self.ui or not self.ui.document then return end
+    if not self.in_book then return end
     local ui = self.ui
     UIManager:nextTick(function()
         if ui.document then pcall(function() require("aleph_config").nightChanged(ui) end) end
@@ -299,9 +311,17 @@ end
 -- "Aleph: this book": the open book's page, as the Quick Top Bar's
 -- cover opens it (a book outside the library falls back to Bookshelf's page
 -- or KOReader's Book information).
+-- Aleph modification, 2026-11-28: the reader gestures with Aleph out of
+-- books (Settings > Reader > Aleph in books) say so, and do nothing else.
+local function offInBooks()
+    try(function() require("aleph_toast").show(_("Aleph is off in books. Turn it on in Aleph's Settings > Reader."), { icon = "info", timeout = 4 }) end)
+    return true
+end
+
 -- The page browser (aleph_page_browser.lua), from its gesture action.
 function Board:onShowAlephPageBrowser()
     if not self.ui.document then return false end
+    if not self.in_book then return offInBooks() end
     local ok, err = pcall(function() require("aleph_page_browser").open(self.ui) end)
     if not ok then logger.warn("Aleph: page browser failed:", err) end
     return true
@@ -310,10 +330,12 @@ end
 -- (ReaderMenu sets up KOReader's own touch zones then too).
 function Board:onReaderReady()
     if not self.ui.document then return end
-    local ok, err = pcall(function() require("aleph_page_browser").registerZone(self.ui) end)
-    if not ok then logger.warn("Aleph: page browser swipe not added:", err) end
-    -- KOReader sets up its status bar by now: hide it if the bottom line asks.
-    try(function() require("aleph_bookends").applyStock(self.ui) end)
+    if self.in_book then
+        local ok, err = pcall(function() require("aleph_page_browser").registerZone(self.ui) end)
+        if not ok then logger.warn("Aleph: page browser swipe not added:", err) end
+        -- KOReader sets up its status bar by now: hide it if the bottom line asks.
+        try(function() require("aleph_bookends").applyStock(self.ui) end)
+    end
     -- Aleph modification, 2026-11-18: Aleph's own Goodreads, with
     -- advokatb's plugin off (aleph_gr.lua); while it is on, a warning.
     try(function() require("aleph_gr").open(self.ui) end)
@@ -359,6 +381,7 @@ end
 -- The gesture "Aleph: X-Ray": the names of the open book.
 function Board:onShowAlephXray()
     if not self.ui.document then return false end
+    if not self.in_book then return offInBooks() end
     if not Prefs.is("xray_enabled") then
         try(function() require("aleph_toast").show(_("X-Ray is off. Turn it on in Aleph's Settings > X-Ray."), { icon = "info", timeout = 4 }) end)
         return true
@@ -373,6 +396,7 @@ function Board:onShowAlephXray()
 end
 function Board:onShowAlephPins()
     if not self.ui.document then return false end
+    if not self.in_book then return offInBooks() end
     require("aleph_pins").openList(self.ui)
     return true
 end
@@ -382,9 +406,14 @@ function Board:onCloseDocument()
         Mem.unwatch()
         Mem.report("book closed")
     end)
-    try(function() require("aleph_bookends").detach(self.ui) end)
-    try(function() require("aleph_page_turner").detach(self.ui) end)
-    try(function() require("aleph_pins").detach(self.ui) end)
+    if self.in_book then
+        try(function() require("aleph_bookends").detach(self.ui) end)
+        try(function() require("aleph_page_turner").detach(self.ui) end)
+        try(function() require("aleph_pins").detach(self.ui) end)
+    else
+        -- Leaving a book Aleph was kept out of: Aleph's windows again.
+        try(function() require("aleph_theme").setBookOff(false) end)
+    end
     local Search = package.loaded["aleph_search"]
     if Search then try(Search.detach, self.ui) end
     -- X-Ray, when it was loaded for this book.
@@ -410,7 +439,7 @@ end
 -- lines stops, and starts again on waking (the page is painted again then).
 -- Neither is consumed: KOReader and the other plugins hear them too.
 function Board:onSuspend()
-    if self.ui and self.ui.document then
+    if self.in_book then
         try(function() require("aleph_bookends").disarm(self.ui) end)
     end
     try(function() require("aleph_mem").report("going to sleep") end)
@@ -420,7 +449,7 @@ function Board:onSuspend()
 end
 function Board:onResume()
     try(function() require("aleph_mem").report("woke up") end)
-    if self.ui and self.ui.document then
+    if self.in_book then
         try(function() require("aleph_bookends").arm(self.ui) end)
     end
     -- Night mode by the clock (Settings > Home > Night profile): a period

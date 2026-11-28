@@ -5290,6 +5290,34 @@ msgstr "Tous les résultats sur une page, puis ‹ › pour les parcourir et rev
 msgid "Way back after a jump"
 msgstr "Retour après un saut"
 
+#: main.lua
+msgid "Aleph is off in books. Turn it on in Aleph's Settings > Reader."
+msgstr "Aleph est désactivé dans les livres. Activez-le dans Réglages d'Aleph > Lecture."
+
+#: aleph_settings_page.lua
+msgid "Aleph off in books · books as in KOReader"
+msgstr "Aleph désactivé dans les livres · livres comme dans KOReader"
+
+#: aleph_settings_page.lua
+msgid "Aleph in books"
+msgstr "Aleph dans les livres"
+
+#: aleph_settings_page.lua
+msgid "Aleph's menus, margins, pins and windows in books; off: books as in KOReader, Home unchanged"
+msgstr "Menus, marges, pages épinglées et fenêtres d'Aleph dans les livres ; désactivé : livres comme dans KOReader, Accueil inchangé"
+
+#: aleph_settings_page.lua
+msgid "Off: books open as in KOReader. Home and its statistics are unchanged"
+msgstr "Désactivé : les livres s'ouvrent comme dans KOReader. L'Accueil et ses statistiques ne changent pas"
+
+#: aleph_settings_page.lua
+msgid "KOReader needs to restart to take Aleph out of books."
+msgstr "KOReader doit redémarrer pour retirer Aleph des livres."
+
+#: aleph_settings_page.lua
+msgid "Restart KOReader to take Aleph out of books."
+msgstr "Redémarrez KOReader pour retirer Aleph des livres."
+
 #: aleph_settings_page.lua
 msgid "After the contents, Go to page, a link or a bookmark: Go to most recent page at the foot"
 msgstr "Après la table des matières, Aller à la page, un lien ou un signet : Aller à la page la plus récente en bas"

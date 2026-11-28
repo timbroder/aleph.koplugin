@@ -74,7 +74,13 @@ local ICONS = {
 -- KOReader's values, kept to put back.
 local saved = nil
 
+-- Aleph modification, 2026-11-28: true while a book is open with Settings >
+-- Reader > Aleph in books off; its windows are then KOReader's own (main.lua
+-- sets it as a book opens and closes).
+Theme.book_off = false
+
 local function wanted()
+    if Theme.book_off then return false end
     local ok, on = pcall(function() return require("aleph_prefs").styleDialogs() end)
     return ok and on
 end
@@ -188,6 +194,15 @@ end
 function Theme.sync()
     installHooks()
     if wanted() then Theme.apply() else Theme.restore() end
+end
+
+-- A book opened with Aleph out of it (true), or closed (false): KOReader's
+-- windows while it is open, Aleph's again after. Only acts on a change.
+function Theme.setBookOff(off)
+    off = off and true or false
+    if Theme.book_off == off then return end
+    Theme.book_off = off
+    Theme.sync()
 end
 
 Theme.SIZES, Theme.ICONS, Theme.CLASS_FACES = SIZES, ICONS, CLASS_FACES
